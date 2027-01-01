@@ -99,7 +99,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev
       - run: cmake -S . -B build -DBUILD_TESTING=OFF && cmake --build build -j$(nproc)
       - run: python3 benchmarks/load_test.py --scenarios warm_keepalive,cold --duration 3 --out bench.json
-      - name: compare with the committed baseline (generous tolerance: shared runners are noisy)
+      - name: "compare with the committed baseline (generous tolerance, shared runners are noisy)"
         run: python3 benchmarks/check_regression.py benchmarks/baseline.json bench.json --tolerance 0.6
         continue-on-error: true
       - uses: actions/upload-artifact@v4

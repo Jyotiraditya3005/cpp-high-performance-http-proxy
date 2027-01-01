@@ -105,7 +105,8 @@ private:
             char c = next();
             if (c == quote) return out;
             if (c == '\\' && quote == '"') {
-                switch (c = next()) {
+                c = next();
+                switch (c) {
                     case 'n': out += '\n'; break;
                     case 't': out += '\t'; break;
                     case 'r': out += '\r'; break;

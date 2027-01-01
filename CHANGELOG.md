@@ -5,6 +5,7 @@
 ### Fixed
 - Thread mode now sends `Connection: close` on cache hits too (it previously advertised keep-alive and then closed).
 - `toml::Value` compiles with clang (special members defined out of line).
+- Clang `-Werror` build (unused private field) and multithreaded coverage capture (`-fprofile-update=atomic`) for CI.
 - Thread-safe `errno` messages; clearer branches flagged by clang-tidy.
 
 ## 2.0.0

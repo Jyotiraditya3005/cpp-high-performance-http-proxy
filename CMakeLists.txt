@@ -24,7 +24,7 @@ if(SANITIZE)
   add_link_options(-fsanitize=${SANITIZE})
 endif()
 if(COVERAGE)
-  add_compile_options(--coverage -O0 -g)
+  add_compile_options(--coverage -fprofile-update=atomic -O0 -g)  # atomic: the code is multithreaded, plain counters go negative
   add_link_options(--coverage)
 endif()
 

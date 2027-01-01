@@ -86,7 +86,10 @@ public:
         if (v->kind == Value::Kind::String) {  // environment form: comma separated
             std::stringstream ss(v->str);
             for (std::string item; std::getline(ss, item, ',');)
-                if (!(item = std::string(http::trim(item))).empty()) out.push_back(item);
+            {
+                item = std::string(http::trim(item));
+                if (!item.empty()) out.push_back(item);
+            }
             return out;
         }
         if (v->kind != Value::Kind::Array) bad(key, "a list of strings");

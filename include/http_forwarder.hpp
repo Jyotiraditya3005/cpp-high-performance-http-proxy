@@ -108,7 +108,7 @@ private:
     ResponseParser parser_;
     std::string x_cache_;
     bool head_sent_ = false, complete_ = false, candidate_ = false, revalidated_ = false;
-    bool client_keep_alive_ = false, chunk_to_client_ = false, decode_for_client_ = false;
+    bool client_keep_alive_ = false, decode_for_client_ = false;
     int status_ = 0;
     std::string status_line_;
     std::string payload_;          // cache candidate body

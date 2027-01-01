@@ -113,5 +113,13 @@ jobs:
       - name: container starts and reports healthy
         run: |
           docker run -d --name p --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 http-proxy:ci
-          for i in $(seq 1 20); do [ "$(docker inspect -f '{{.State.Health.Status}}' p)" = healthy ] && exit 0; sleep 1; done
-          docker logs p; exit 1
+          for i in $(seq 1 60); do
+            status=$(docker inspect -f '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' p)
+            echo "t=${i}s $status"
+            [ "$status" = "running/healthy" ] && exit 0
+            [ "${status%%/*}" = "exited" ] && break
+            sleep 1
+          done
+          echo "--- container logs"; docker logs p
+          echo "--- health check results"; docker inspect -f '{{json .State.Health}}' p
+          exit 1

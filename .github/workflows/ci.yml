@@ -112,14 +112,14 @@ jobs:
       - run: docker build -f docker/Dockerfile -t http-proxy:ci .
       - name: container starts and reports healthy
         run: |
-          docker run -d --name p --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 http-proxy:ci
+          docker run -d --name proxy-ci --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 http-proxy:ci
           for i in $(seq 1 60); do
-            status=$(docker inspect -f '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' p)
+            status=$(docker inspect -f '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}' proxy-ci)
             echo "t=${i}s $status"
             [ "$status" = "running/healthy" ] && exit 0
             [ "${status%%/*}" = "exited" ] && break
             sleep 1
           done
-          echo "--- container logs"; docker logs p
-          echo "--- health check results"; docker inspect -f '{{json .State.Health}}' p
+          echo "--- container logs"; docker logs proxy-ci
+          echo "--- health check results"; docker inspect -f '{{json .State.Health}}' proxy-ci
           exit 1

@@ -13,7 +13,7 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF \
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends libssl3t64 \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --system --no-create-home --uid 10001 --shell /usr/sbin/nologin proxy
+ && useradd --system --no-create-home --uid 10001 --shell /usr/sbin/nologin httpproxy
 COPY --from=build /src/build/http_proxy /usr/local/bin/http_proxy
 COPY config/docker.toml /etc/http_proxy/config.toml
 USER 10001:10001

@@ -1,0 +1,5 @@
+[server]
+port = 8
+[[route]]
+lolw_path_pr="a"
+backends = ["_QQQQQQQQQQQQQQQQQQQ:1@2"]

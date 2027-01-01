@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "io": "threads",
+    "reactors": "auto",
+    "generators": 2,
+    "connections_per_generator": 16,
+    "duration_s": 8.0,
+    "cpu_count": 2,
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "note": "Origin, load generators and proxy share this machine. Treat results as relative, not absolute.",
+    "timestamp": "2027-01-01T14:01:57+0530",
+    "label": "thread pool"
+  },
+  "results": [
+    {
+      "scenario": "warm_keepalive",
+      "requests": 78883,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 78883
+      },
+      "duration_s": 8.24,
+      "throughput_rps": 9860.4,
+      "latency_ms": {
+        "mean": 3.235,
+        "p50": 2.869,
+        "p95": 5.237,
+        "p99": 6.046,
+        "max": 20.424
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 55.0,
+      "proxy_peak_rss_mib": 7.3,
+      "proxy_peak_fds": 51
+    },
+    {
+      "scenario": "warm_newconn",
+      "requests": 86957,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 86957
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 10869.6,
+      "latency_ms": {
+        "mean": 2.935,
+        "p50": 2.806,
+        "p95": 3.864,
+        "p99": 5.194,
+        "max": 11.78
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 56.5,
+      "proxy_peak_rss_mib": 7.3,
+      "proxy_peak_fds": 54
+    },
+    {
+      "scenario": "cold",
+      "requests": 40630,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 40630
+      },
+      "duration_s": 8.24,
+      "throughput_rps": 5078.8,
+      "latency_ms": {
+        "mean": 6.289,
+        "p50": 6.081,
+        "p95": 9.672,
+        "p99": 11.626,
+        "max": 20.6
+      },
+      "cache_hit_ratio": 0.0,
+      "proxy_cpu_percent_of_one_core": 58.1,
+      "proxy_peak_rss_mib": 53.9,
+      "proxy_peak_fds": 69
+    },
+    {
+      "scenario": "mixed",
+      "requests": 79088,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 79088
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 9886.0,
+      "latency_ms": {
+        "mean": 3.227,
+        "p50": 3.015,
+        "p95": 4.812,
+        "p99": 5.982,
+        "max": 13.275
+      },
+      "cache_hit_ratio": 0.9014,
+      "proxy_cpu_percent_of_one_core": 57.2,
+      "proxy_peak_rss_mib": 62.7,
+      "proxy_peak_fds": 60
+    },
+    {
+      "scenario": "nocache_passthrough",
+      "requests": 44816,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 44816
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 5602.0,
+      "latency_ms": {
+        "mean": 5.7,
+        "p50": 5.562,
+        "p95": 8.613,
+        "p99": 10.245,
+        "max": 16.564
+      },
+      "cache_hit_ratio": 0.0,
+      "proxy_cpu_percent_of_one_core": 53.4,
+      "proxy_peak_rss_mib": 62.9,
+      "proxy_peak_fds": 67
+    },
+    {
+      "scenario": "large_1mib",
+      "requests": 12941,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 12941
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 1617.6,
+      "latency_ms": {
+        "mean": 19.783,
+        "p50": 19.435,
+        "p95": 23.011,
+        "p99": 26.247,
+        "max": 117.573
+      },
+      "cache_hit_ratio": 0.9999,
+      "proxy_cpu_percent_of_one_core": 52.7,
+      "proxy_peak_rss_mib": 96.9,
+      "proxy_peak_fds": 42
+    },
+    {
+      "scenario": "idle_1000",
+      "requests": 296,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 296
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 37.0,
+      "latency_ms": {
+        "mean": 878.761,
+        "p50": 2.608,
+        "p95": 8109.666,
+        "p99": 8112.093,
+        "max": 8112.79
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 1.2,
+      "proxy_peak_rss_mib": 96.9,
+      "proxy_peak_fds": 165
+    }
+  ]
+}

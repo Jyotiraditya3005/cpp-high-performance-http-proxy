@@ -1,0 +1,10 @@
+[serter]
+port = 80
+[[route]]
+name = "a"
+backends = ["h:1@2"]
+[r]
+port = 80
+[[route]]
+name ="a"
+backends= ["h:1@2"]

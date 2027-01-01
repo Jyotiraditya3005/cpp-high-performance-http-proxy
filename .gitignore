@@ -1,0 +1,13 @@
+build*/
+*.log
+__pycache__/
+.vscode/
+.idea/
+*.o
+crash-*
+oom-*
+timeout-*
+coverage/
+*.profraw
+benchmarks/results/*.json
+!benchmarks/results/sandbox-*.json

@@ -1,0 +1,18 @@
+# Used by the container image. The bind address is 0.0.0.0 *inside the container*; the compose
+# file and the run instructions publish it on the host loopback only.
+version = 1
+
+[server]
+bind = "0.0.0.0"
+port = 8080
+
+[security]
+allow_unauthenticated_bind = true   # the container network boundary, not this setting, is the protection
+
+[logging]
+format = "json"
+access = true
+
+[admin]
+bind = "127.0.0.1"
+port = 9090

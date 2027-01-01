@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "io": "epoll",
+    "reactors": "auto",
+    "generators": 2,
+    "connections_per_generator": 16,
+    "duration_s": 8.0,
+    "cpu_count": 2,
+    "platform": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "note": "Origin, load generators and proxy share this machine. Treat results as relative, not absolute.",
+    "timestamp": "2027-01-01T14:00:59+0530"
+  },
+  "results": [
+    {
+      "scenario": "warm_keepalive",
+      "requests": 363128,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 363128
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 45391.0,
+      "latency_ms": {
+        "mean": 0.704,
+        "p50": 0.517,
+        "p95": 2.188,
+        "p99": 4.123,
+        "max": 7.183
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 72.9,
+      "proxy_peak_rss_mib": 6.5,
+      "proxy_peak_fds": 45
+    },
+    {
+      "scenario": "warm_newconn",
+      "requests": 87866,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 87866
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 10983.2,
+      "latency_ms": {
+        "mean": 2.904,
+        "p50": 2.723,
+        "p95": 4.834,
+        "p99": 6.583,
+        "max": 18.241
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 51.8,
+      "proxy_peak_rss_mib": 10.1,
+      "proxy_peak_fds": 72
+    },
+    {
+      "scenario": "cold",
+      "requests": 215130,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 215130
+      },
+      "duration_s": 8.24,
+      "throughput_rps": 26891.2,
+      "latency_ms": {
+        "mean": 1.189,
+        "p50": 1.085,
+        "p95": 2.067,
+        "p99": 3.096,
+        "max": 8.409
+      },
+      "cache_hit_ratio": 0.0,
+      "proxy_cpu_percent_of_one_core": 83.9,
+      "proxy_peak_rss_mib": 87.0,
+      "proxy_peak_fds": 76
+    },
+    {
+      "scenario": "mixed",
+      "requests": 361573,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 361573
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 45196.6,
+      "latency_ms": {
+        "mean": 0.707,
+        "p50": 0.594,
+        "p95": 1.742,
+        "p99": 2.732,
+        "max": 9.183
+      },
+      "cache_hit_ratio": 0.8185,
+      "proxy_cpu_percent_of_one_core": 73.5,
+      "proxy_peak_rss_mib": 87.9,
+      "proxy_peak_fds": 80
+    },
+    {
+      "scenario": "nocache_passthrough",
+      "requests": 258019,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 258019
+      },
+      "duration_s": 8.23,
+      "throughput_rps": 32252.4,
+      "latency_ms": {
+        "mean": 0.992,
+        "p50": 0.939,
+        "p95": 1.697,
+        "p99": 2.34,
+        "max": 15.187
+      },
+      "cache_hit_ratio": 0.0,
+      "proxy_cpu_percent_of_one_core": 67.5,
+      "proxy_peak_rss_mib": 87.9,
+      "proxy_peak_fds": 81
+    },
+    {
+      "scenario": "large_1mib",
+      "requests": 15831,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 15831
+      },
+      "duration_s": 8.25,
+      "throughput_rps": 1978.9,
+      "latency_ms": {
+        "mean": 16.174,
+        "p50": 15.833,
+        "p95": 24.633,
+        "p99": 32.938,
+        "max": 71.47
+      },
+      "cache_hit_ratio": 0.9999,
+      "proxy_cpu_percent_of_one_core": 80.9,
+      "proxy_peak_rss_mib": 122.9,
+      "proxy_peak_fds": 81
+    },
+    {
+      "scenario": "idle_1000",
+      "requests": 374971,
+      "errors": 0,
+      "error_kinds": {},
+      "status": {
+        "200": 374971
+      },
+      "duration_s": 8.54,
+      "throughput_rps": 46871.4,
+      "latency_ms": {
+        "mean": 0.682,
+        "p50": 0.45,
+        "p95": 2.384,
+        "p99": 4.383,
+        "max": 38.986
+      },
+      "cache_hit_ratio": 1.0,
+      "proxy_cpu_percent_of_one_core": 72.9,
+      "proxy_peak_rss_mib": 119.9,
+      "proxy_peak_fds": 2081
+    }
+  ]
+}

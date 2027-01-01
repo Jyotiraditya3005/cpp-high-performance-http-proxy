@@ -1,0 +1,117 @@
+# Not run in the authoring environment (no GitHub runner there): the same commands were run
+# locally where marked in docs/testing.md. First run on GitHub may need small adjustments.
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  build-test:
+    name: build + test (${{ matrix.cc }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04,     cc: g++,     cxx: g++ }
+          - { os: ubuntu-24.04,     cc: clang++, cxx: clang++ }
+          - { os: ubuntu-24.04-arm, cc: g++,     cxx: g++ }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev ${{ matrix.cc == 'clang++' && 'clang' || '' }}
+      # REQUIRE_TESTS=ON: configuration fails if GoogleTest is missing, so the suite can never be skipped silently.
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=${{ matrix.cxx }} -DREQUIRE_TESTS=ON -DWERROR=ON
+      - run: cmake --build build -j$(nproc)
+      - run: ctest --test-dir build --output-on-failure --timeout 120
+      - name: config examples stay valid
+        run: |
+          ./build/http_proxy --check-config --config config/proxy.example.toml
+          ./build/http_proxy --check-config --config config/reverse.example.toml
+
+  sanitizers:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: asan-ubsan, san: "address,undefined" }
+          - { name: tsan,       san: "thread" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DSANITIZE="${{ matrix.san }}" -DREQUIRE_TESTS=ON
+      - run: cmake --build build -j$(nproc) --target proxy_tests
+      - run: ctest --test-dir build --output-on-failure --timeout 300
+        env:
+          UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+          TSAN_OPTIONS: halt_on_error=1
+
+  static-analysis:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev clang-tidy clang-format cppcheck
+      - name: format
+        run: find include src tests fuzz -name '*.cpp' -o -name '*.hpp' | xargs clang-format --dry-run --Werror
+        continue-on-error: true   # the tree has not been run through clang-format yet; see CONTRIBUTING.md
+      - run: cmake -S . -B build -DREQUIRE_TESTS=ON
+      - name: clang-tidy
+        run: run-clang-tidy -p build -quiet 'src/.*\.cpp'
+      - name: cppcheck
+        run: cppcheck --enable=warning,performance,portability --inline-suppr --error-exitcode=1 -Iinclude -q src
+
+  fuzz-smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake clang libssl-dev
+      - run: cmake --preset fuzz && cmake --build build-fuzz -j$(nproc)
+      - name: 60 seconds per target
+        run: |
+          for t in request_parser response_parser chunked toml cache_control; do
+            corpus="fuzz/corpus/${t%_parser}"; [ -d "$corpus" ] || corpus="fuzz/corpus/$t"
+            ./build-fuzz/fuzz_$t -max_total_time=60 -rss_limit_mb=2048 "$corpus"
+          done
+
+  coverage:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev lcov
+      - run: cmake --preset coverage && cmake --build build-cov -j$(nproc) && ctest --test-dir build-cov --timeout 300
+      - run: |
+          lcov --capture --directory build-cov --output-file cov.info --ignore-errors mismatch
+          lcov --remove cov.info '/usr/*' '*/tests/*' --output-file cov.info
+          lcov --summary cov.info
+      - uses: actions/upload-artifact@v4
+        with: { name: coverage, path: cov.info }
+
+  benchmark-smoke:
+    runs-on: ubuntu-24.04
+    needs: build-test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y cmake libssl-dev libgtest-dev
+      - run: cmake -S . -B build -DBUILD_TESTING=OFF && cmake --build build -j$(nproc)
+      - run: python3 benchmarks/load_test.py --scenarios warm_keepalive,cold --duration 3 --out bench.json
+      - name: compare with the committed baseline (generous tolerance: shared runners are noisy)
+        run: python3 benchmarks/check_regression.py benchmarks/baseline.json bench.json --tolerance 0.6
+        continue-on-error: true
+      - uses: actions/upload-artifact@v4
+        with: { name: bench, path: bench.json }
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t http-proxy:ci .
+      - name: container starts and reports healthy
+        run: |
+          docker run -d --name p --read-only --cap-drop ALL -p 127.0.0.1:8080:8080 http-proxy:ci
+          for i in $(seq 1 20); do [ "$(docker inspect -f '{{.State.Health.Status}}' p)" = healthy ] && exit 0; sleep 1; done
+          docker logs p; exit 1

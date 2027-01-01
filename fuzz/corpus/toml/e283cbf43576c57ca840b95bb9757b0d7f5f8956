@@ -1,0 +1,8 @@
+[se]
+prt = 80
+[[route]]
+name = "a"
+backends = ["h:2@2"]
+[seer]
+port = 0
+[[route]]

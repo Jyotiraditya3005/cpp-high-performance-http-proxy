@@ -1,0 +1,5 @@
+apiVersion: 1
+providers:
+  - name: proxy
+    type: file
+    options: { path: /var/lib/grafana/dashboards }

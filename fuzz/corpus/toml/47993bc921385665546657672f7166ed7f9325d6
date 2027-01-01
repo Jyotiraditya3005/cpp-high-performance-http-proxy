@@ -1,0 +1,7 @@
+[[route]]
+name = "a"
+backends = ["h:1@2"]
+[server]
+port = 80
+[[route]]
+naque = ["h:1@2"]

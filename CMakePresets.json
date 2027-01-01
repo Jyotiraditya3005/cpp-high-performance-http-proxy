@@ -1,0 +1,26 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [
+    { "name": "release", "binaryDir": "${sourceDir}/build", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    { "name": "debug", "binaryDir": "${sourceDir}/build-debug", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "WERROR": "ON" } },
+    { "name": "ci", "inherits": "release", "binaryDir": "${sourceDir}/build-ci", "cacheVariables": { "REQUIRE_TESTS": "ON", "WERROR": "ON" } },
+    { "name": "asan", "binaryDir": "${sourceDir}/build-asan", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "SANITIZE": "address,undefined", "REQUIRE_TESTS": "ON" } },
+    { "name": "tsan", "binaryDir": "${sourceDir}/build-tsan", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "SANITIZE": "thread", "REQUIRE_TESTS": "ON" } },
+    { "name": "coverage", "binaryDir": "${sourceDir}/build-cov", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "COVERAGE": "ON", "REQUIRE_TESTS": "ON" } },
+    { "name": "fuzz", "binaryDir": "${sourceDir}/build-fuzz", "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "CMAKE_CXX_COMPILER": "clang++", "FUZZ": "ON", "BUILD_TESTING": "OFF" } }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "ci", "configurePreset": "ci" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "tsan", "configurePreset": "tsan" },
+    { "name": "coverage", "configurePreset": "coverage" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
+  ],
+  "testPresets": [
+    { "name": "ci", "configurePreset": "ci", "output": { "outputOnFailure": true } },
+    { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true } },
+    { "name": "tsan", "configurePreset": "tsan", "output": { "outputOnFailure": true } }
+  ]
+}

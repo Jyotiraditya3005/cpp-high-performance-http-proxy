@@ -1,0 +1,28 @@
+groups:
+  - name: http_proxy
+    rules:
+      - alert: ProxyHighErrorRate
+        expr: sum(rate(proxy_responses_total{code=~"5.."}[5m])) / sum(rate(proxy_responses_total[5m])) > 0.05
+        for: 5m
+        labels: { severity: page }
+        annotations: { summary: "More than 5% of proxied responses are 5xx" }
+      - alert: ProxyP99LatencyHigh
+        expr: histogram_quantile(0.99, sum(rate(proxy_request_duration_seconds_bucket[5m])) by (le)) > 1
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "p99 request latency above 1s" }
+      - alert: ProxyBackendDown
+        expr: proxy_backend_up == 0
+        for: 2m
+        labels: { severity: page }
+        annotations: { summary: "Backend {{ $labels.backend }} is unhealthy or its circuit breaker is open" }
+      - alert: ProxyShedding
+        expr: rate(proxy_overload_rejected_total[5m]) > 0 or rate(proxy_connections_rejected_total[5m]) > 1
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "Proxy is refusing connections (limits or memory budget reached)" }
+      - alert: ProxyEventLoopStall
+        expr: proxy_event_loop_busy_seconds_max > 0.1
+        for: 5m
+        labels: { severity: ticket }
+        annotations: { summary: "An event-loop iteration took over 100ms; something is blocking a reactor" }

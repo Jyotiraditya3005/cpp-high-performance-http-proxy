@@ -1,0 +1,44 @@
+# Reverse proxy / load balancer in front of two application servers.
+version = 1
+
+[server]
+mode = "reverse"
+bind = "0.0.0.0"
+port = 8080
+
+[security]
+allow_unauthenticated_bind = true   # a reverse proxy is meant to be public; put a firewall/TLS terminator in front
+
+[upstream]
+health_interval_ms = 2000
+health_timeout_ms = 1000
+health_path = "/healthz"            # empty = TCP connect check only
+fail_threshold = 3
+pass_threshold = 2
+cb_failures = 5
+cb_cooldown_ms = 10000
+retry_ratio = 0.2                   # retries are limited to 20% of request volume
+retry_min = 10
+backoff_base_ms = 25
+backoff_max_ms = 1000
+pool_idle_per_host = 32
+
+[[route]]
+name = "api"
+host = "api.example.com"            # empty = any host
+path_prefix = "/"
+balance = "least_response_time"     # round_robin | weighted_round_robin | least_connections | consistent_hash | least_response_time
+retries = 1
+backends = ["10.0.1.10:8080@3", "10.0.1.11:8080@1"]
+
+[[route]]
+name = "static"
+path_prefix = "/static"
+balance = "consistent_hash"
+hash_key = "uri"                    # client_ip | uri
+host_header = "preserve"            # preserve | backend
+backends = ["10.0.2.10:8080", "10.0.2.11:8080"]
+
+[logging]
+format = "json"
+access = true

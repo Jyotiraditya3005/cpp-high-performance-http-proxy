@@ -1,0 +1,80 @@
+# Minimal Kubernetes deployment. Not validated against a live cluster in this repository's CI;
+# review resource sizes and network policy for your environment before use.
+apiVersion: v1
+kind: ConfigMap
+metadata: { name: http-proxy-config }
+data:
+  config.toml: |
+    version = 1
+    [server]
+    bind = "0.0.0.0"
+    port = 8080
+    [security]
+    allow_unauthenticated_bind = true   # access is restricted by the NetworkPolicy below
+    [logging]
+    format = "json"
+    access = true
+    [admin]
+    bind = "0.0.0.0"
+    port = 9090
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: http-proxy, labels: { app: http-proxy } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: http-proxy } }
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata:
+      labels: { app: http-proxy }
+      annotations: { prometheus.io/scrape: "true", prometheus.io/port: "9090", prometheus.io/path: /metrics }
+    spec:
+      terminationGracePeriodSeconds: 30      # longer than timeouts.drain_ms
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: proxy
+          image: ghcr.io/jyotiraditya3005/cpp-high-performance-http-proxy:latest   # build and push your own image
+          args: ["--config", "/etc/http_proxy/config.toml"]
+          ports:
+            - { name: proxy, containerPort: 8080 }
+            - { name: admin, containerPort: 9090 }
+          readinessProbe: { httpGet: { path: /readyz, port: admin }, periodSeconds: 5, failureThreshold: 2 }
+          livenessProbe: { httpGet: { path: /healthz, port: admin }, periodSeconds: 10, failureThreshold: 3 }
+          lifecycle: { preStop: { exec: { command: ["sleep", "5"] } } }   # let endpoints update before draining
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { cpu: "2", memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts: [{ name: config, mountPath: /etc/http_proxy, readOnly: true }]
+      volumes: [{ name: config, configMap: { name: http-proxy-config } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: http-proxy }
+spec:
+  selector: { app: http-proxy }
+  ports: [{ name: proxy, port: 8080, targetPort: proxy }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: http-proxy }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: http-proxy } }
+---
+# Only pods labelled proxy-client=true may use the proxy; Prometheus may scrape the admin port.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: http-proxy }
+spec:
+  podSelector: { matchLabels: { app: http-proxy } }
+  policyTypes: [Ingress]
+  ingress:
+    - from: [{ podSelector: { matchLabels: { proxy-client: "true" } } }]
+      ports: [{ port: 8080 }]
+    - from: [{ namespaceSelector: { matchLabels: { name: monitoring } } }]
+      ports: [{ port: 9090 }]
